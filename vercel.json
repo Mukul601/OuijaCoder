@@ -19,8 +19,5 @@
       "dest": "/dist/client/$1"
     }
   ],
-  "env": {
-    "OPENAI_API_KEY": "@openai-api-key"
-  },
   "outputDirectory": "dist/client"
 }
