@@ -1,0 +1,221 @@
+/**
+ * Planchette Component - Standalone CSS Styles
+ * 
+ * These styles can be copied into your project's CSS file
+ * to enable the enhanced planchette animations and effects.
+ */
+
+/* ============================================
+   PLANCHETTE BASE STYLES
+   ============================================ */
+
+.planchette {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  
+  /* Hardware acceleration */
+  transform-origin: center center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  perspective: 1000px;
+  -webkit-perspective: 1000px;
+}
+
+/* ============================================
+   ANIMATING STATE
+   ============================================ */
+
+/* Enhanced glow when animating */
+.planchette-animating {
+  filter: drop-shadow(0 0 20px rgba(251, 191, 36, 0.8))
+          drop-shadow(0 0 40px rgba(251, 191, 36, 0.4));
+}
+
+/* Smooth trail effect */
+.planchette::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(251, 191, 36, 0.3) 0%,
+    rgba(251, 191, 36, 0.1) 50%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.planchette-animating::after {
+  opacity: 1;
+}
+
+/* ============================================
+   PULSING ANIMATION
+   ============================================ */
+
+@keyframes planchette-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+.planchette-animating .absolute.inset-0.rounded-full.bg-amber-400 {
+  animation: planchette-pulse 1s ease-in-out infinite;
+}
+
+/* ============================================
+   FOCUS STYLES (ACCESSIBILITY)
+   ============================================ */
+
+.planchette:focus-visible {
+  outline: 3px solid rgba(251, 191, 36, 0.9);
+  outline-offset: 4px;
+  box-shadow: 
+    0 0 0 3px rgba(251, 191, 36, 0.4),
+    0 0 20px rgba(251, 191, 36, 0.7),
+    0 0 40px rgba(251, 191, 36, 0.5);
+}
+
+/* ============================================
+   REDUCED MOTION SUPPORT
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .planchette {
+    transition: none !important;
+  }
+
+  .planchette-animating {
+    filter: none;
+  }
+
+  .planchette-animating::after {
+    opacity: 0;
+  }
+
+  @keyframes planchette-pulse {
+    0%, 100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+}
+
+/* ============================================
+   ADDITIONAL VISUAL ENHANCEMENTS
+   ============================================ */
+
+/* Glow ring effect */
+.planchette-glow {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    transparent 40%,
+    rgba(251, 191, 36, 0.2) 60%,
+    transparent 100%
+  );
+  animation: planchette-glow-pulse 2s ease-in-out infinite;
+}
+
+@keyframes planchette-glow-pulse {
+  0%, 100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+/* Particle trail effect (optional) */
+.planchette-trail {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(251, 191, 36, 0.6);
+  pointer-events: none;
+  animation: planchette-trail-fade 0.5s ease-out forwards;
+}
+
+@keyframes planchette-trail-fade {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+/* ============================================
+   RESPONSIVE ADJUSTMENTS
+   ============================================ */
+
+@media (max-width: 640px) {
+  .planchette {
+    /* Slightly smaller on mobile */
+    width: 3rem !important;
+    height: 3rem !important;
+  }
+}
+
+/* ============================================
+   HIGH DPI DISPLAYS
+   ============================================ */
+
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .planchette {
+    /* Enhance rendering on retina displays */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* ============================================
+   PRINT STYLES
+   ============================================ */
+
+@media print {
+  .planchette {
+    display: none;
+  }
+}
+
+/* ============================================
+   USAGE NOTES
+   ============================================
+   
+   1. Apply .planchette class to the main element
+   2. Add .planchette-animating when animating
+   3. Ensure parent has position: relative
+   4. Use transform for positioning (GPU accelerated)
+   
+   Example HTML:
+   <div class="planchette planchette-animating">
+     <div class="planchette-glow"></div>
+     <!-- Inner content -->
+   </div>
+   
+   Example with Tailwind:
+   <div className="planchette planchette-animating 
+                   absolute w-16 h-16 rounded-full
+                   bg-gradient-to-br from-amber-400 to-amber-600">
+     <!-- Inner content -->
+   </div>
+   
+   ============================================ */

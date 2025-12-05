@@ -1,0 +1,334 @@
+---
+# OuijaCoder Component Specification
+# This file documents the component architecture for the OuijaCoder application
+# Used by Kiro for code generation and component management
+
+version: 1.0.0
+project: ouija-coder
+description: Interactive Ouija board interface for summoning programming personas
+
+# Persona Configuration
+personas:
+  steering_documents:
+    location: .kiro/steering/
+    files:
+      - ada.md      # Ada Lovelace persona
+      - dennis.md   # Dennis Ritchie persona
+      - grace.md    # Grace Hopper persona
+    usage: |
+      Steering documents define persona behavior, speaking style, and response constraints.
+      The persona adapter reads these documents verbatim to construct system prompts.
+      Each persona has a 200-word limit on first responses and provides 3-line code samples.
+
+# Component Specifications
+components:
+  
+  # OuijaBoard Component
+  - name: OuijaBoard
+    path: src/client/components/OuijaBoard.tsx
+    type: container
+    description: |
+      Main interactive Ouija board interface that coordinates spirit selection,
+      user input, and response display with spooky animations.
+    
+    props:
+      spirits:
+        type: string[]
+        required: true
+        description: Array of available spirit names (e.g., ["Ada", "Dennis", "Grace"])
+      
+      onSummon:
+        type: (spirit: string, prompt: string) => Promise<SummonResponse>
+        required: true
+        description: Callback function to summon a spirit with a user prompt
+    
+    responsibilities:
+      - Render full-screen board with retro texture background
+      - Manage state for selected spirit, prompt, response, and animations
+      - Coordinate SpiritSelector and Planchette child components
+      - Handle summon button click and API communication
+      - Implement typing animation for responses (30ms per character)
+      - Trigger planchette animation when response arrives
+      - Display error messages for network failures
+      - Validate inputs before submission (non-empty prompt, spirit selected)
+      - Provide skip animation functionality on click
+    
+    styling:
+      theme: Spooky, mystical, retro
+      colors:
+        - bg-gradient-to-br from-purple-900 via-black to-purple-950
+        - text-amber-400 (primary accent)
+        - text-purple-100 (response text)
+        - border-amber-400 (highlights)
+      effects:
+        - Retro texture overlay with SVG pattern
+        - Shadow effects with amber glow
+        - Smooth transitions (300ms duration)
+      typography:
+        - font-serif for mystical feel
+        - Responsive text sizes (text-xl to text-3xl)
+      accessibility:
+        - aria-label on main container
+        - aria-live regions for dynamic content
+        - Focus indicators with ring-2 ring-amber-400
+        - Disabled state styling for buttons
+    
+    state_management:
+      - selectedSpirit: string | null
+      - prompt: string
+      - response: string
+      - displayedResponse: string (for typing animation)
+      - isLoading: boolean
+      - error: string | null
+      - isAnimating: boolean
+      - planchettePosition: { x: number, y: number }
+    
+    animations:
+      typing:
+        duration: 30ms per character
+        behavior: Progressive character reveal
+        skip: Click anywhere to complete
+      planchette:
+        interval: 800ms between position updates
+        range: Random positions within ±100px
+        trigger: When response arrives
+  
+  # Planchette Component
+  - name: Planchette
+    path: src/client/components/Planchette.tsx
+    type: presentational
+    description: |
+      Animated cursor element that moves across the Ouija board.
+      Uses CSS transforms for GPU-accelerated smooth animation.
+    
+    props:
+      position:
+        type: { x: number; y: number }
+        required: true
+        description: Current position coordinates for the planchette
+      
+      animating:
+        type: boolean
+        required: true
+        description: Whether the planchette is currently animating
+    
+    responsibilities:
+      - Render circular cursor element with spooky styling
+      - Apply CSS transform for position updates
+      - Provide smooth transitions between coordinates
+      - Display pulsing animation when active
+      - Maintain visual depth with layered circles
+    
+    styling:
+      dimensions: 64px × 64px (w-16 h-16)
+      colors:
+        - bg-gradient-to-br from-amber-400 to-amber-600
+        - border-4 border-amber-300
+        - shadow-2xl shadow-amber-500/50
+      effects:
+        - Gradient background for depth
+        - Pulse animation when animating prop is true
+        - Inner circle with blur for glow effect
+        - Center dot (12px, bg-amber-900)
+      positioning:
+        - Absolute positioning
+        - Centered on coordinates (offset by -32px)
+        - pointer-events-none to avoid blocking interactions
+      transitions:
+        - transform: 800ms ease-in-out
+        - GPU-accelerated with translate3d
+      accessibility:
+        - aria-hidden="true" (decorative element)
+    
+    animation_details:
+      transform: translate(x, y)
+      timing: ease-in-out
+      duration: 800ms
+      gpu_acceleration: true
+  
+  # SpiritSelector Component
+  - name: SpiritSelector
+    path: src/client/components/SpiritSelector.tsx
+    type: interactive
+    description: |
+      Displays spirit cards with keyboard navigation support.
+      Allows users to select a programming spirit using mouse or keyboard.
+    
+    props:
+      spirits:
+        type: string[]
+        required: true
+        description: Array of available spirit names
+      
+      onSelect:
+        type: (spirit: string) => void
+        required: true
+        description: Callback when a spirit is selected
+      
+      selectedSpirit:
+        type: string | null
+        required: true
+        description: Currently selected spirit name, or null if none
+    
+    responsibilities:
+      - Render spirit cards with icons and bios
+      - Load bio content from SPIRIT_CONFIGS constant
+      - Implement keyboard navigation (left/right arrows, Enter)
+      - Apply focus styling and visual indicators
+      - Highlight selected spirit card
+      - Manage focus state for keyboard navigation
+      - Provide accessible radio group semantics
+    
+    styling:
+      layout: Flexbox horizontal with gap-6
+      card_dimensions: min-w-[200px] max-w-[250px]
+      colors:
+        selected:
+          - border-amber-400
+          - bg-purple-900/50
+          - shadow-lg shadow-amber-500/50
+        unselected:
+          - border-purple-700
+          - bg-purple-950/30
+          - hover:border-purple-500
+        focused:
+          - ring-2 ring-amber-400
+          - ring-offset-2 ring-offset-black
+      typography:
+        - Icon: text-6xl
+        - Name: text-xl font-serif text-amber-400
+        - Bio: text-sm text-purple-200
+      transitions:
+        - All properties: 300ms duration
+      accessibility:
+        - role="radiogroup" on container
+        - role="radio" on each card
+        - aria-checked for selected state
+        - aria-label for screen readers
+        - tabIndex management (0 for focused, -1 for others)
+    
+    keyboard_navigation:
+      ArrowLeft: Move focus to previous spirit (wraps to end)
+      ArrowRight: Move focus to next spirit (wraps to start)
+      Enter: Select currently focused spirit
+      focus_management: Auto-focus card when focusedIndex changes
+    
+    spirit_configs:
+      Ada:
+        displayName: Ada Lovelace
+        icon: 🎩
+        bio: English mathematician and writer, regarded as the first computer programmer
+      Dennis:
+        displayName: Dennis Ritchie
+        icon: ⚙️
+        bio: Created C programming language and co-created Unix
+      Grace:
+        displayName: Grace Hopper
+        icon: ⚓
+        bio: Navy rear admiral, invented one of the first linkers, led to COBOL development
+
+# API Integration
+api:
+  endpoint: /summon
+  method: POST
+  request:
+    type: SummonRequest
+    fields:
+      spirit:
+        type: string
+        required: true
+        values: ["Ada", "Dennis", "Grace"]
+      prompt:
+        type: string
+        required: true
+        max_length: 1000
+  response:
+    type: SummonResponse
+    fields:
+      text:
+        type: string
+        description: The response text from the spirit
+      persona:
+        type: string
+        description: Name of the spirit that responded
+  error_handling:
+    - 400: Missing or invalid request fields
+    - 500: Server error or OpenAI API failure
+    - Network errors: Display user-friendly message
+
+# Styling Guidelines
+styling_system:
+  framework: Tailwind CSS
+  theme:
+    primary: Spooky, mystical, retro aesthetic
+    color_palette:
+      background:
+        - purple-900 to purple-950 gradients
+        - black for depth
+      accent:
+        - amber-400 (primary)
+        - amber-300 to amber-600 (variations)
+      text:
+        - amber-400 (headings, highlights)
+        - purple-100 (body text)
+        - purple-200 to purple-400 (secondary text)
+      borders:
+        - purple-700 (default)
+        - amber-400 (selected/focused)
+    effects:
+      shadows: shadow-2xl with amber-500/50 glow
+      overlays: Retro texture with SVG pattern
+      animations: Pulse, flicker, smooth transitions
+    typography:
+      primary: font-serif (mystical, classic feel)
+      sizes: Responsive (text-sm to text-3xl)
+    accessibility:
+      focus_indicators: ring-2 ring-amber-400 ring-offset-2
+      contrast: WCAG AA compliant
+      aria_labels: All interactive elements
+
+# Development Guidelines
+development:
+  component_generation:
+    - Use TypeScript for type safety
+    - Export interfaces for all props
+    - Include JSDoc comments for documentation
+    - Follow React functional component patterns
+    - Use React hooks for state management
+  
+  styling_approach:
+    - Use Tailwind utility classes
+    - Avoid custom CSS except for animations
+    - Maintain consistent spacing (gap-4, gap-6, p-4, p-6)
+    - Use responsive breakpoints for mobile support
+  
+  accessibility:
+    - Include aria-label on all interactive elements
+    - Use semantic HTML (button, label, textarea)
+    - Provide keyboard navigation support
+    - Use aria-live for dynamic content
+    - Ensure focus indicators are visible
+  
+  testing:
+    - Unit tests for component rendering
+    - Property-based tests for behavior validation
+    - Test keyboard navigation flows
+    - Verify accessibility attributes
+    - Test error handling paths
+
+# References
+requirements: .kiro/specs/ouija-coder/requirements.md
+design: .kiro/specs/ouija-coder/design.md
+tasks: .kiro/specs/ouija-coder/tasks.md
+steering_documents: .kiro/steering/
+
+# Notes
+notes: |
+  This specification file serves as the single source of truth for component
+  architecture in the OuijaCoder application. When generating or modifying
+  components, Kiro should reference this file to ensure consistency with
+  the established patterns, styling, and behavior.
+  
+  The persona behavior is defined in steering documents (.kiro/steering/)
+  which are read verbatim by the persona adapter to construct system prompts
+  for OpenAI API calls or mock responses.

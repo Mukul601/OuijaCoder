@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "src/server/index.ts",
+      "use": "@vercel/node",
+      "config": {
+        "includeFiles": [".kiro/steering/**"]
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/summon",
+      "dest": "/src/server/index.ts"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/dist/client/$1"
+    }
+  ],
+  "env": {
+    "OPENAI_API_KEY": "@openai-api-key"
+  },
+  "outputDirectory": "dist/client"
+}

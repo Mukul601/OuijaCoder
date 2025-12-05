@@ -1,0 +1,82 @@
+#!/bin/bash
+
+# OuijaCoder Component Generation Hook
+# 
+# This hook automates component generation based on the specifications
+# defined in .kiro/specs/ouija_spec.yaml
+#
+# USAGE:
+#   This hook can be triggered manually or automatically when:
+#   - A new component specification is added to ouija_spec.yaml
+#   - An existing component specification is modified
+#   - A developer requests component scaffolding
+#
+# SETUP:
+#   1. Ensure this file has execute permissions: chmod +x .kiro/hooks/auto_generate_components.hook
+#   2. Configure in Kiro's Agent Hooks UI or use the command palette
+#   3. Set trigger event (e.g., on file save, on message, or manual)
+#
+# WHAT IT DOES:
+#   - Reads component specifications from .kiro/specs/ouija_spec.yaml
+#   - Generates or updates React components with TypeScript
+#   - Applies consistent styling using Tailwind CSS
+#   - Ensures accessibility attributes are included
+#   - Follows the established patterns and conventions
+#
+# COMPONENT SPECIFICATIONS:
+#   The hook references the following components defined in ouija_spec.yaml:
+#   - OuijaBoard: Main container component with state management
+#   - Planchette: Animated cursor element with CSS transforms
+#   - SpiritSelector: Interactive spirit selection with keyboard navigation
+#
+# REQUIREMENTS VALIDATED:
+#   - Requirement 7.3: Provide hook for component generation automation
+#   - Requirement 7.1: Reference ouija_spec.yaml for specifications
+#   - Requirement 8.1-8.4: Keyboard accessibility in components
+#   - Requirement 2.5: Accessibility attributes (aria labels)
+#
+# EXAMPLE PROMPTS FOR KIRO:
+#   "Generate the OuijaBoard component based on the spec"
+#   "Update the SpiritSelector component to match the latest spec"
+#   "Create a new component following the OuijaCoder patterns"
+#   "Regenerate all components from ouija_spec.yaml"
+#
+# NOTES:
+#   - This hook sends a message to Kiro with context from ouija_spec.yaml
+#   - Kiro will use the specification to generate type-safe, accessible components
+#   - All generated components follow the styling guidelines in the spec
+#   - Persona behavior is defined in .kiro/steering/ documents (ada.md, dennis.md, grace.md)
+
+# Get the component name from the message or use a default prompt
+COMPONENT_NAME="${1:-all}"
+
+# Construct the message to send to Kiro
+if [ "$COMPONENT_NAME" = "all" ]; then
+  MESSAGE="Please review the component specifications in .kiro/specs/ouija_spec.yaml and regenerate all components (OuijaBoard, Planchette, SpiritSelector) according to the spec. Ensure all components:
+- Use TypeScript with proper interfaces
+- Include all required props and responsibilities
+- Apply the specified Tailwind CSS styling
+- Include accessibility attributes (aria-labels, roles, keyboard navigation)
+- Follow the animation and state management patterns
+- Match the spooky, mystical, retro aesthetic"
+else
+  MESSAGE="Please generate or update the $COMPONENT_NAME component based on the specification in .kiro/specs/ouija_spec.yaml. Ensure the component:
+- Implements all specified props and responsibilities
+- Uses the defined styling theme and colors
+- Includes proper accessibility attributes
+- Follows TypeScript best practices
+- Matches the patterns established in the spec"
+fi
+
+# Output the message for Kiro to process
+echo "$MESSAGE"
+
+# Alternative: If you want to run a specific command instead of sending a message,
+# you can uncomment and modify the following:
+#
+# echo "Generating components from specification..."
+# echo "Reading spec: .kiro/specs/ouija_spec.yaml"
+# echo "Target directory: src/client/components/"
+# echo ""
+# echo "To generate components, ask Kiro:"
+# echo "$MESSAGE"

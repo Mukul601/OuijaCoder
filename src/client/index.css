@@ -1,0 +1,378 @@
+/* Tailwind CSS imports */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom CSS for OuijaCoder */
+
+/* Retro texture overlay */
+@layer base {
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+      'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: #000;
+    overflow-x: hidden;
+  }
+
+  /* Retro texture overlay effect */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+    background-image: 
+      repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.15),
+        rgba(0, 0, 0, 0.15) 1px,
+        transparent 1px,
+        transparent 2px
+      );
+    opacity: 0.3;
+    animation: grain 8s steps(10) infinite;
+  }
+
+  /* Grain animation for texture */
+  @keyframes grain {
+    0%, 100% { transform: translate(0, 0); }
+    10% { transform: translate(-5%, -10%); }
+    20% { transform: translate(-15%, 5%); }
+    30% { transform: translate(7%, -25%); }
+    40% { transform: translate(-5%, 25%); }
+    50% { transform: translate(-15%, 10%); }
+    60% { transform: translate(15%, 0%); }
+    70% { transform: translate(0%, 15%); }
+    80% { transform: translate(3%, 35%); }
+    90% { transform: translate(-10%, 10%); }
+  }
+}
+
+/* Flicker animation for spooky header effect */
+@keyframes flicker {
+  0%, 100% {
+    opacity: 1;
+    text-shadow: 
+      0 0 10px rgba(251, 191, 36, 0.8),
+      0 0 20px rgba(251, 191, 36, 0.6),
+      0 0 30px rgba(251, 191, 36, 0.4);
+  }
+  2%, 8%, 12%, 18%, 24%, 30%, 36%, 42%, 48%, 54%, 60%, 66%, 72%, 78%, 84%, 90%, 96% {
+    opacity: 1;
+    text-shadow: 
+      0 0 10px rgba(251, 191, 36, 0.8),
+      0 0 20px rgba(251, 191, 36, 0.6),
+      0 0 30px rgba(251, 191, 36, 0.4);
+  }
+  4%, 10%, 14%, 20%, 26%, 32%, 38%, 44%, 50%, 56%, 62%, 68%, 74%, 80%, 86%, 92% {
+    opacity: 0.7;
+    text-shadow: 
+      0 0 5px rgba(251, 191, 36, 0.6),
+      0 0 10px rgba(251, 191, 36, 0.4),
+      0 0 15px rgba(251, 191, 36, 0.2);
+  }
+  6%, 16%, 22%, 28%, 34%, 40%, 46%, 52%, 58%, 64%, 70%, 76%, 82%, 88%, 94% {
+    opacity: 0.4;
+    text-shadow: 
+      0 0 3px rgba(251, 191, 36, 0.4),
+      0 0 6px rgba(251, 191, 36, 0.2);
+  }
+}
+
+/* Apply flicker animation */
+.animate-flicker {
+  animation: flicker 4s infinite;
+}
+
+/* Focus indicator styles for accessibility */
+@layer utilities {
+  /* High-contrast focus indicators */
+  *:focus {
+    outline: none;
+  }
+
+  *:focus-visible {
+    outline: 3px solid rgba(251, 191, 36, 0.8);
+    outline-offset: 2px;
+    box-shadow: 
+      0 0 0 3px rgba(251, 191, 36, 0.3),
+      0 0 10px rgba(251, 191, 36, 0.5);
+  }
+
+  /* Button focus styles */
+  button:focus-visible {
+    outline: 3px solid rgba(251, 191, 36, 0.9);
+    outline-offset: 3px;
+    box-shadow: 
+      0 0 0 3px rgba(251, 191, 36, 0.4),
+      0 0 15px rgba(251, 191, 36, 0.6);
+  }
+
+  /* Input focus styles */
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid rgba(251, 191, 36, 0.9);
+    outline-offset: 2px;
+    box-shadow: 
+      0 0 0 3px rgba(251, 191, 36, 0.4),
+      0 0 10px rgba(251, 191, 36, 0.5);
+  }
+
+  /* Card/interactive element focus styles */
+  .spirit-card:focus-visible {
+    outline: 3px solid rgba(251, 191, 36, 0.9);
+    outline-offset: 3px;
+    box-shadow: 
+      0 0 0 3px rgba(251, 191, 36, 0.4),
+      0 0 20px rgba(251, 191, 36, 0.7);
+    transform: scale(1.05);
+  }
+}
+
+/* Responsive breakpoints for mobile */
+@layer utilities {
+  /* Mobile-first responsive adjustments */
+  @media (max-width: 640px) {
+    /* Smaller text on mobile */
+    h1 {
+      font-size: 2.5rem !important;
+    }
+
+    /* Adjust padding for mobile */
+    .ouija-board {
+      padding: 1rem;
+    }
+
+    /* Stack spirit cards vertically on small screens */
+    .spirit-selector {
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* Full-width buttons on mobile */
+    button {
+      width: 100%;
+    }
+
+    /* Adjust input sizing */
+    input,
+    textarea {
+      font-size: 16px; /* Prevents zoom on iOS */
+    }
+  }
+
+  /* Tablet breakpoint */
+  @media (min-width: 641px) and (max-width: 1024px) {
+    h1 {
+      font-size: 3.5rem !important;
+    }
+
+    .spirit-selector {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+  }
+
+  /* Desktop breakpoint */
+  @media (min-width: 1025px) {
+    /* Ensure content doesn't get too wide */
+    .ouija-board {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+  }
+
+  /* High DPI displays */
+  @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    /* Enhance text rendering on retina displays */
+    body {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+  }
+
+  /* Reduced motion preference */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    /* Disable flicker for users who prefer reduced motion */
+    .animate-flicker {
+      animation: none;
+    }
+
+    /* Disable grain animation */
+    body::before {
+      animation: none;
+    }
+  }
+
+  /* Dark mode support (already dark, but ensure consistency) */
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #000;
+      color: #fff;
+    }
+  }
+
+  /* Print styles */
+  @media print {
+    body::before {
+      display: none;
+    }
+
+    .animate-flicker {
+      animation: none;
+    }
+
+    /* Hide interactive elements when printing */
+    button {
+      display: none;
+    }
+  }
+}
+
+/* Additional utility classes */
+@layer components {
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Selection styling */
+  ::selection {
+    background-color: rgba(251, 191, 36, 0.3);
+    color: rgba(251, 191, 36, 1);
+  }
+
+  ::-moz-selection {
+    background-color: rgba(251, 191, 36, 0.3);
+    color: rgba(251, 191, 36, 1);
+  }
+
+  /* Custom scrollbar for webkit browsers */
+  ::-webkit-scrollbar {
+    width: 12px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.5);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(251, 191, 36, 0.3);
+    border-radius: 6px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(251, 191, 36, 0.5);
+  }
+}
+
+/* Planchette-specific animations and styles */
+@layer components {
+  /* Planchette base styles */
+  .planchette {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+  }
+
+  /* Enhanced glow when animating */
+  .planchette-animating {
+    filter: drop-shadow(0 0 20px rgba(251, 191, 36, 0.8))
+            drop-shadow(0 0 40px rgba(251, 191, 36, 0.4));
+  }
+
+  /* Smooth trail effect */
+  .planchette::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(251, 191, 36, 0.3) 0%,
+      rgba(251, 191, 36, 0.1) 50%,
+      transparent 100%
+    );
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .planchette-animating::after {
+    opacity: 1;
+  }
+
+  /* Pulsing animation for active state */
+  @keyframes planchette-pulse {
+    0%, 100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.1);
+      opacity: 0.8;
+    }
+  }
+
+  .planchette-animating .absolute.inset-0.rounded-full.bg-amber-400 {
+    animation: planchette-pulse 1s ease-in-out infinite;
+  }
+
+  /* Focus styles for keyboard navigation */
+  .planchette:focus-visible {
+    outline: 3px solid rgba(251, 191, 36, 0.9);
+    outline-offset: 4px;
+    box-shadow: 
+      0 0 0 3px rgba(251, 191, 36, 0.4),
+      0 0 20px rgba(251, 191, 36, 0.7),
+      0 0 40px rgba(251, 191, 36, 0.5);
+  }
+
+  /* Smooth hardware-accelerated transforms */
+  .planchette {
+    transform-origin: center center;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    perspective: 1000px;
+    -webkit-perspective: 1000px;
+  }
+
+  /* Reduced motion support for planchette */
+  @media (prefers-reduced-motion: reduce) {
+    .planchette {
+      transition: none !important;
+    }
+
+    .planchette-animating {
+      filter: none;
+    }
+
+    .planchette-animating::after {
+      opacity: 0;
+    }
+
+    @keyframes planchette-pulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+  }
+}
